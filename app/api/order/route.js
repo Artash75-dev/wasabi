@@ -14,6 +14,12 @@ const getProductAggregateKey = (product) =>
   [
     +product?.product_id || 0,
     product?.promotion_id ? `promo:${+product.promotion_id}` : "promo:none",
+    `result:${+(product?.result_type ?? 0)}`,
+    `price:${
+      typeof product?.price === "object"
+        ? JSON.stringify(product.price)
+        : product?.price ?? "none"
+    }`,
     product?.isBonusProduct ? "bonus:1" : "bonus:0",
     product?.fixedPrice != null ? `fixed:${product.fixedPrice}` : "fixed:none",
     product?.conditionProductId
@@ -186,6 +192,8 @@ export async function POST(request) {
         menu_category_id,
         photo,
         price,
+        original_price,
+        discount_value,
         promotion_id,
         result_type,
         isBonusProduct,
@@ -208,6 +216,8 @@ export async function POST(request) {
         menu_category_id,
         photo,
         price,
+        original_price,
+        discount_value,
         promotion_id,
         result_type,
         isBonusProduct,

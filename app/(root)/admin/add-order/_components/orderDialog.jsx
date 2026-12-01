@@ -90,9 +90,17 @@ const buildOrderProductsPayload = ({
       category_name: product.category_name,
       menu_category_id: product.menu_category_id,
       photo: product.photo,
-      price: getProductUnitPrice(product, serviceOption),
+      price:
+        product?.isImportedPromotion && product?.incoming_price != null
+          ? Number(product.incoming_price)
+          : getProductUnitPrice(product, serviceOption),
+      original_price: getProductUnitPrice(product, serviceOption),
       promotion_id: product?.discount?.promotion_id,
       result_type: product?.resultType ?? product?.discount?.params?.result_type,
+      discount_value:
+        product?.discount_value ??
+        product?.discount?.params?.discount_value ??
+        product?.bonusDiscountPercent,
       isBonusProduct: product?.isBonusProduct || false,
       conditionType: product?.conditionType,
       conditionProductId: product?.conditionProductId,
@@ -990,7 +998,9 @@ const OrderCheck = ({
                         );
                       } else {
                         return renderRow(
-                          item.product_name,
+                          item?.isImportedPromotion && item?.isBonusProduct
+                            ? `${item.product_name} — подарок`
+                            : item.product_name,
                           item.count,
                           Number(item?.price["1"]) / 100
                         );

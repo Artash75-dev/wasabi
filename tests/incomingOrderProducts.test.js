@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   buildIncomingPromotion,
+  createIncomingOrderLineKey,
   createOrderProductsSignature,
   getImportedOrderSubtotal,
   mergeIncomingOrderProduct,
@@ -193,4 +194,27 @@ test("removes delivery from an imported API total exactly once", () => {
     }),
     22000
   );
+});
+
+test("keeps paid and gift lines of the same product separate", () => {
+  const paidLine = {
+    product_id: 122,
+    price: 17000,
+    promotion_id: null,
+    result_type: 0,
+    modifications: [],
+  };
+  const giftLine = {
+    product_id: 122,
+    price: 0,
+    promotion_id: 333,
+    result_type: 1,
+    modifications: [],
+  };
+
+  assert.notEqual(
+    createIncomingOrderLineKey(paidLine),
+    createIncomingOrderLineKey(giftLine)
+  );
+  assert.match(createIncomingOrderLineKey(giftLine), /:333:1:0:/);
 });

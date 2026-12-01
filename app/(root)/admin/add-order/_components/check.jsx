@@ -276,7 +276,9 @@ const Check = ({ products, productsData, categoryData }) => {
                         );
                       } else {
                         return renderRow(
-                          item?.product_name,
+                          item?.isImportedPromotion && item?.isBonusProduct
+                            ? `${item?.product_name} — подарок`
+                            : item?.product_name,
                           item?.count,
                           item?.product_id,
                           0,

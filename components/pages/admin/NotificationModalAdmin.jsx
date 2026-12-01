@@ -24,9 +24,9 @@ import {
   isBotLikeSource,
 } from "@/lib/orderSource";
 import { extractManualOrderComment } from "@/lib/orderComment";
-import { createDishModificationCartKey } from "@/lib/dishModifiers";
 import {
   buildIncomingPromotion,
+  createIncomingOrderLineKey,
   getImportedOrderSubtotal,
   mergeIncomingOrderProduct,
   summarizeImportedOrderProducts,
@@ -121,15 +121,18 @@ export default function NotificationModalAdmin() {
           const productCount = orderProduct?.count || 1;
           const selectedDishModifications =
             orderProduct?.selectedDishModifications || [];
-          const cartKey = selectedDishModifications.length
-            ? createDishModificationCartKey(
-                orderProduct.product_id,
-                selectedDishModifications
-              )
-            : undefined;
+          const mergedProduct = mergeIncomingOrderProduct(
+            posterProduct,
+            orderProduct
+          );
+          const cartKey = createIncomingOrderLineKey({
+            ...mergedProduct,
+            selectedDishModifications,
+            modifications: orderProduct?.modifications || [],
+          });
 
           return {
-            ...mergeIncomingOrderProduct(posterProduct, orderProduct),
+            ...mergedProduct,
             count: productCount,
             modifications: orderProduct?.modifications || [],
             selectedDishModifications,

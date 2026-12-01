@@ -1174,7 +1174,7 @@ const useProductStore = create((set) => ({
       let updatedDiscountProducts = [...state.discountProducts];
       if (product && discount) {
         const existingProduct = state.discountProducts.find(
-          (c) => +c.product_id == +product?.product_id
+          (candidate) => isSameCartProduct(candidate, product)
         );
         if (!existingProduct) {
           updatedDiscountProducts = [
@@ -1183,7 +1183,7 @@ const useProductStore = create((set) => ({
           ];
         } else {
           updatedDiscountProducts = updatedDiscountProducts.map((p) =>
-            +p?.product_id == +product.product_id
+            isSameCartProduct(p, product)
               ? {
                   ...product,
                   discount,
@@ -1210,8 +1210,7 @@ const useProductStore = create((set) => ({
       updateDiscount = updateDiscount
         .map((p) => {
           if (
-            p?.product_id == discount.product_id &&
-            discount?.discount?.promotion_id == p?.discount?.promotion_id
+            isSameCartProduct(p, discount)
           ) {
             return { ...p, count: p.count + 1 };
           } else return p;
@@ -1230,8 +1229,7 @@ const useProductStore = create((set) => ({
       updateDiscount = updateDiscount
         .map((p) => {
           if (
-            p?.product_id == discount.product_id &&
-            discount?.discount?.promotion_id == p?.discount?.promotion_id
+            isSameCartProduct(p, discount)
           ) {
             return { ...p, count: p.count - 1 };
           } else {
